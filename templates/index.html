@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рамка для изображения</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='chart.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <div class="heading-row">
+        <p class="context">Лабораторная работа № 1 / Вариант 16</p>
+        <nav class="top-nav" aria-label="Навигация">
+          <a href="{{ url_for('index') }}" aria-current="page">Обработка</a>
+          <a href="{{ url_for('files') }}">Загруженные файлы</a>
+        </nav>
+      </div>
+      <h1>Рамка для изображения</h1>
+      <p>Загрузите изображение, задайте рамку и посмотрите распределение цветов оригинала.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="form-heading">
+      <h2 id="form-heading">Настройки рамки</h2>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" enctype="multipart/form-data">
+        <div class="fields">
+          <div class="file-field">
+            <label for="image">Изображение</label>
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+                   aria-describedby="file-help" required>
+            <small id="file-help">JPEG, PNG или WebP · до 8 МБ и 6 млн пикселей</small>
+          </div>
+          <div>
+            <label for="thickness">Толщина, пикс.</label>
+            <input type="number" id="thickness" name="thickness" min="1" max="{{ max_border }}"
+                   step="1" value="{{ thickness }}" aria-describedby="thickness-help" required>
+            <small id="thickness-help">От 1 до {{ max_border }}</small>
+          </div>
+          <div>
+            <label for="color">Цвет</label>
+            <input type="color" id="color" name="color" value="{{ color }}">
+          </div>
+        </div>
+        <div class="verification">
+          <img class="captcha-image" src="{{ captcha }}" width="214" height="62" alt="Картинка с проверочным кодом">
+          <div class="captcha-field">
+            <label for="captcha">Код с картинки</label>
+            <input type="text" id="captcha" name="captcha" inputmode="numeric" autocomplete="off"
+                   pattern="[2-9]{5}" maxlength="5" placeholder="5 цифр" required>
+          </div>
+          <a href="{{ url_for('index') }}">Обновить код</a>
+          <button type="submit">Добавить рамку</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="panel result" aria-labelledby="result-heading">
+      <div class="section-heading">
+        <h2 id="result-heading">Результат</h2>
+        <div class="section-actions">
+          <a class="secondary-link" href="{{ url_for('files') }}">История загрузок</a>
+          <a class="download" href="{{ result.framed }}" download="image-with-frame.png">Скачать PNG</a>
+        </div>
+      </div>
+      <div class="comparison">
+        <figure>
+          <div class="image-well"><img src="{{ result.original }}" alt="Исходное изображение"></div>
+          <figcaption>Оригинал <span>{{ result.original_size | join(' × ') }} пикс.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="image-well"><img src="{{ result.framed }}" alt="Изображение с рамкой"></div>
+          <figcaption>С рамкой <span>{{ result.framed_size | join(' × ') }} пикс.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="panel histogram" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Распределение цветов оригинала</h2>
+      <p>{{ result.pixels }} пикселей учтено в каждом канале</p>
+      <ul class="legend" aria-label="Цветовые каналы">
+        <li class="red">Красный (R)</li><li class="green">Зелёный (G)</li><li class="blue">Синий (B)</li>
+      </ul>
+      <canvas aria-label="Гистограмма каналов RGB по значениям от 0 до 255" role="img"></canvas>
+      <script type="application/json" id="histogram-data">{{ result.channels | tojson }}</script>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

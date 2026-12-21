@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Загруженные файлы — Рамка для изображения</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <div class="heading-row">
+        <p class="context">Лабораторная работа № 1 / Вариант 16</p>
+        <nav class="top-nav" aria-label="Навигация">
+          <a href="{{ url_for('index') }}">Обработка</a>
+          <a href="{{ url_for('files') }}" aria-current="page">Загруженные файлы</a>
+        </nav>
+      </div>
+      <h1>Загруженные файлы</h1>
+      <p>Журнал параметров всех ранее загруженных изображений (хранилище SQLite).</p>
+    </header>
+
+    <section class="panel" aria-labelledby="files-heading">
+      <div class="section-heading">
+        <h2 id="files-heading">Параметры загруженных файлов ({{ uploads | length }})</h2>
+        <a class="download" href="{{ url_for('index') }}">Загрузить изображение</a>
+      </div>
+
+      {% if uploads %}
+      <div class="table-wrap">
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Имя файла</th>
+              <th>Размер</th>
+              <th>Дата и время загрузки</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in uploads %}
+            <tr>
+              <td>{{ item.id }}</td>
+              <td>{{ item.filename }}</td>
+              <td>{{ item.size_display }}</td>
+              <td>{{ item.uploaded_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">Файлы ещё не загружались. Перейдите на страницу обработки и загрузите изображение.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

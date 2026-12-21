@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: flask-frame-lab16
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements-render.txt
+    startCommand: waitress-serve --listen="0.0.0.0:${PORT}" app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
